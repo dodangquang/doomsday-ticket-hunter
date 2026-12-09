@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -52,6 +53,8 @@ TIME_END = os.environ.get("TIME_END", "23:59").strip()
 
 NTFY_SERVER = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
+BURST_COUNT = int(os.environ.get("BURST_COUNT", "8"))
+BURST_INTERVAL_SEC = int(os.environ.get("BURST_INTERVAL_SEC", "4"))
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 DISCORD_WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
@@ -317,10 +320,10 @@ def main() -> int:
         ]
         if perfect_new:
             alert_title = f"🚨 CÓ VÉ DOOMSDAY SUPERFLEX {TARGET_DATE}!"
-            priority = "urgent"
+            priority = "max"
         else:
             alert_title = f"🎟️ Doomsday đã mở lịch ngày {TARGET_DATE} (Lotte Gò Vấp)"
-            priority = "high"
+            priority = "max"
 
         body = (
             f"Rạp: Lotte Cinema Gò Vấp\n"
@@ -330,7 +333,15 @@ def main() -> int:
             f"👉 Hoặc MoMo: {MOMO_DIRECT_URL}"
         )
         click_url = focus[0]["booking_url"]
-        send_ntfy(alert_title, body, click_url, priority=priority)
+        for i in range(1, max(1, BURST_COUNT) + 1):
+            burst_title = (
+                f"[{i}/{BURST_COUNT}] {alert_title}"
+                if BURST_COUNT > 1
+                else alert_title
+            )
+            send_ntfy(burst_title, body, click_url, priority=priority)
+            if i < BURST_COUNT:
+                time.sleep(BURST_INTERVAL_SEC)
         send_telegram(f"{alert_title}\n\n{body}")
         send_discord(f"**{alert_title}**\n{body}")
 

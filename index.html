@@ -152,38 +152,78 @@
             <span id="toast"></span>
           </div>
         </li>
-        <li>Cho phép app <strong>ntfy</strong> gửi thông báo (Notifications). Khi Lotte mở bán vé Doomsday, điện thoại sẽ reo ngay lập tức kèm nút bấm mở thẳng trang đặt vé!</li>
+        <li>Cho phép app <strong>ntfy</strong> gửi thông báo (Notifications). Khi Lotte mở bán vé Doomsday, hệ thống sẽ <strong>dội liên hoàn 8 thông báo mức Max</strong> (mỗi 4 giây) để điện thoại rung và kêu liên tục!
+          <div class="muted" style="margin-top:6px;">💡 Mẹo Android: Vào <em>Cài đặt app ntfy → Notification channels → Max priority</em> → bật <strong>Rung mạnh</strong> và chọn nhạc chuông dài như báo thức.</div>
+        </li>
       </ol>
     </section>
+
+    <div id="alarmBanner" style="display:none; position:fixed; inset:auto 16px 16px 16px; max-width:828px; margin:0 auto; z-index:999; background:#dc2626; color:#fff; padding:16px 20px; border-radius:14px; box-shadow:0 10px 35px rgba(220,38,38,0.6); align-items:center; justify-content:space-between; gap:12px;">
+      <div>
+        <strong style="font-size:1.05rem;">🚨 BÁO ĐỘNG: ĐÃ CÓ VÉ DOOMSDAY!</strong>
+        <div style="font-size:0.86rem; opacity:0.95;">Đang rung và kêu liên tục — bấm nút bên cạnh để tắt.</div>
+      </div>
+      <button class="btn" id="stopAlarmBtn" style="background:#fff; color:#dc2626; border:none; font-weight:800;">🛑 TẮT BÁO ĐỘNG</button>
+    </div>
   </div>
 
   <script>
     const DEFAULT_TOPIC = "doomsday-lotte-gv-qd8291";
     let soundEnabled = false;
-    let alarmPlayed = false;
+    let alarmInterval = null;
+    let alarmDismissed = false;
 
     function playBeep() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        [880, 1100, 1320].forEach((freq, i) => {
+        [880, 1175, 1397].forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = "sine";
+          osc.type = "sawtooth";
           osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.18);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.16);
+          gain.gain.setValueAtTime(0.28, ctx.currentTime + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.15);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.18);
-          osc.stop(ctx.currentTime + i * 0.18 + 0.17);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.16);
         });
       } catch (e) {}
     }
 
+    function startContinuousAlarm() {
+      if (alarmInterval || alarmDismissed) return;
+      const banner = document.getElementById("alarmBanner");
+      banner.style.display = "flex";
+      const triggerOnce = () => {
+        if (navigator.vibrate) {
+          navigator.vibrate([600, 150, 600, 150, 800]);
+        }
+        playBeep();
+      };
+      triggerOnce();
+      alarmInterval = setInterval(triggerOnce, 2600);
+    }
+
+    function stopContinuousAlarm() {
+      alarmDismissed = true;
+      if (alarmInterval) {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
+      }
+      if (navigator.vibrate) navigator.vibrate(0);
+      document.getElementById("alarmBanner").style.display = "none";
+    }
+
+    document.getElementById("stopAlarmBtn").addEventListener("click", stopContinuousAlarm);
+
     document.getElementById("soundBtn").addEventListener("click", (e) => {
       soundEnabled = !soundEnabled;
-      e.target.textContent = soundEnabled ? "🔊 Đang bật chuông" : "🔔 Bật chuông báo";
-      if (soundEnabled) playBeep();
+      e.target.textContent = soundEnabled ? "🔊 Đang bật chuông & rung" : "🔔 Bật chuông báo";
+      if (soundEnabled) {
+        if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+        playBeep();
+      }
     });
 
     document.getElementById("copyTopicBtn").addEventListener("click", async () => {
@@ -194,18 +234,22 @@
 
     document.getElementById("testNtfyBtn").addEventListener("click", async () => {
       const toast = document.getElementById("toast");
-      toast.textContent = "Đang gửi...";
+      toast.textContent = "Đang gửi 3 thông báo rung liên hoàn...";
       try {
-        const res = await fetch(`https://ntfy.sh/${DEFAULT_TOPIC}`, {
-          method: "POST",
-          headers: {
-            "Title": "Test San Ve Doomsday",
-            "Priority": "high",
-            "Tags": "ticket,white_check_mark"
-          },
-          body: "Kết nối thành công! Khi Lotte Gò Vấp mở bán vé Doomsday ngày 18/12, bạn sẽ nhận thông báo tại đây."
-        });
-        toast.textContent = res.ok ? "✅ Đã gửi! Hãy kiểm tra điện thoại." : "❌ Gửi thất bại.";
+        for (let i = 1; i <= 3; i++) {
+          const res = await fetch(`https://ntfy.sh/${DEFAULT_TOPIC}`, {
+            method: "POST",
+            headers: {
+              "Title": `[${i}/3] Test Rung Doomsday`,
+              "Priority": "max",
+              "Tags": "ticket,rotating_light"
+            },
+            body: `Thông báo thử ${i}/3! Khi có vé Doomsday, hệ thống sẽ dội 8 lần liên tục mức Max.`
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          if (i < 3) await new Promise(r => setTimeout(r, 2500));
+        }
+        toast.textContent = "✅ Đã gửi 3 lần liên hoàn! Kiểm tra điện thoại.";
       } catch (err) {
         toast.textContent = "❌ Lỗi mạng.";
       }
@@ -226,9 +270,8 @@
           badge.textContent = data.perfect_matches_count > 0
             ? "🚨 ĐÃ CÓ VÉ SUPERFLEX TỐI 18/12!"
             : "🎟️ ĐÃ CÓ LỊCH DOOMSDAY 18/12!";
-          if (soundEnabled && !alarmPlayed) {
-            playBeep();
-            alarmPlayed = true;
+          if (soundEnabled) {
+            startContinuousAlarm();
           }
         } else if (data.target_date_open) {
           badge.className = "badge waiting";
