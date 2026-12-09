@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Săn Vé Doomsday — Lotte Gò Vấp Superflex</title>
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --card: #141824;
+      --card-border: #232a3d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ef4444;
+      --accent-glow: rgba(239, 68, 68, 0.25);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b1122 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+      line-height: 1.5;
+    }
+    .container { max-width: 860px; margin: 0 auto; display: grid; gap: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 18px 20px; background: var(--card); border: 1px solid var(--card-border); border-radius: 16px;
+    }
+    .title-group h1 { font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .title-group p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; background: #1f2937; border: 1px solid var(--card-border);
+    }
+    .badge.waiting { color: var(--amber); border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.1); }
+    .badge.found { color: #fff; background: var(--green); border-color: var(--green); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); } 50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 18px 20px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .stat { background: rgba(255,255,255,0.03); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px 14px; }
+    .stat .label { font-size: 0.78rem; color: var(--muted); }
+    .stat .value { font-size: 1.05rem; font-weight: 700; margin-top: 4px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+      text-decoration: none; cursor: pointer; border: 1px solid var(--card-border);
+      background: #1e2436; color: var(--text); transition: 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: #4b5563; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 18px var(--accent-glow); }
+    .btn.momo { background: #a50064; border-color: #a50064; color: #fff; }
+    .btn.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.sm { padding: 6px 12px; font-size: 0.82rem; }
+
+    .dates { display: flex; flex-wrap: wrap; gap: 8px; }
+    .date-pill {
+      padding: 5px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--card-border); color: var(--muted);
+    }
+    .date-pill.target { color: var(--green); border-color: var(--green); background: rgba(16, 185, 129, 0.12); }
+
+    .showtime-list { display: grid; gap: 10px; }
+    .showtime-item {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--card-border);
+    }
+    .showtime-item.superflex { border-color: var(--green); background: rgba(16, 185, 129, 0.08); }
+    .code-box {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px;
+      background: #0b0d13; border: 1px solid var(--card-border); font-family: monospace; font-size: 0.9rem;
+    }
+    .steps { padding-left: 20px; display: grid; gap: 8px; color: #d1d5db; font-size: 0.92rem; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    #toast { font-size: 0.84rem; color: var(--green); margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>🎟️ Săn Vé Doomsday — Lotte Gò Vấp</h1>
+        <p>Theo dõi suất tối <strong>18/12/2026</strong> · Phòng chiếu <strong>Superflex / Superplex</strong></p>
+      </div>
+      <div id="statusBadge" class="badge waiting">⏳ Đang tải trạng thái...</div>
+    </header>
+
+    <section class="card">
+      <h2>
+        <span>📊 Trạng thái theo dõi 24/7</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn sm" id="soundBtn">🔔 Bật chuông báo</button>
+          <button class="btn sm" id="refreshBtn">🔄 Làm mới</button>
+        </div>
+      </h2>
+      <div class="grid-3">
+        <div class="stat">
+          <div class="label">Kiểm tra lần cuối</div>
+          <div class="value" id="lastChecked">—</div>
+        </div>
+        <div class="stat">
+          <div class="label">Lịch ngày 18/12/2026</div>
+          <div class="value" id="dateStatus">—</div>
+        </div>
+        <div class="stat">
+          <div class="label">Suất Doomsday khớp</div>
+          <div class="value" id="matchCount">0 suất</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <div class="muted" style="margin-bottom:8px;">Các ngày Lotte Gò Vấp đang mở bán:</div>
+        <div class="dates" id="datesList"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>⚡ Đặt vé nhanh (1 chạm)</h2>
+      <div class="actions">
+        <a class="btn primary" href="https://www.lottecinemavn.com/LCHS/Contents/Cinema/Cinema-Detail.aspx?divisionCode=1&detailDivisionCode=1&cinemaID=8027" target="_blank" rel="noopener">🍿 Mở Lotte Gò Vấp</a>
+        <a class="btn momo" href="https://www.momo.vn/cinema/rap/lotte-cinema/lotte-go-vap-187" target="_blank" rel="noopener">💜 Mở MoMo Gò Vấp</a>
+        <a class="btn blue" href="https://moveek.com/rap/lotte-go-vap?date=2026-12-18" target="_blank" rel="noopener">🎬 Mở Moveek (18/12)</a>
+        <a class="btn" href="./userscript/lotte-quick-book.user.js" target="_blank" rel="noopener">⚙️ Userscript hỗ trợ chọn nhanh</a>
+      </div>
+    </section>
+
+    <section class="card" id="matchesSection">
+      <h2>🎯 Suất chiếu Doomsday tìm thấy (18/12)</h2>
+      <div id="matchesList" class="showtime-list">
+        <p class="muted">Chưa có suất chiếu Doomsday cho ngày 18/12/2026. Hệ thống vẫn đang quét tự động mỗi 5 phút.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📱 Cài thông báo về điện thoại (ntfy.sh — Miễn phí)</h2>
+      <ol class="steps">
+        <li>Cài app <strong>ntfy</strong> miễn phí trên <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" style="color:#60a5fa;">iPhone (App Store)</a> hoặc <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" style="color:#60a5fa;">Android (Google Play)</a>.</li>
+        <li>Mở app, bấm dấu <strong>+</strong> (Subscribe to topic) và nhập tên topic bên dưới:
+          <div style="margin-top:8px; display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span class="code-box" id="topicName">doomsday-lotte-gv-qd8291</span>
+            <button class="btn sm" id="copyTopicBtn">📋 Copy</button>
+            <button class="btn sm blue" id="testNtfyBtn">🚀 Gửi thông báo thử</button>
+            <span id="toast"></span>
+          </div>
+        </li>
+        <li>Cho phép app <strong>ntfy</strong> gửi thông báo (Notifications). Khi Lotte mở bán vé Doomsday, điện thoại sẽ reo ngay lập tức kèm nút bấm mở thẳng trang đặt vé!</li>
+      </ol>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULT_TOPIC = "doomsday-lotte-gv-qd8291";
+    let soundEnabled = false;
+    let alarmPlayed = false;
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [880, 1100, 1320].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.18);
+          osc.stop(ctx.currentTime + i * 0.18 + 0.17);
+        });
+      } catch (e) {}
+    }
+
+    document.getElementById("soundBtn").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? "🔊 Đang bật chuông" : "🔔 Bật chuông báo";
+      if (soundEnabled) playBeep();
+    });
+
+    document.getElementById("copyTopicBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(DEFAULT_TOPIC);
+      document.getElementById("toast").textContent = "Đã copy!";
+      setTimeout(() => (document.getElementById("toast").textContent = ""), 2000);
+    });
+
+    document.getElementById("testNtfyBtn").addEventListener("click", async () => {
+      const toast = document.getElementById("toast");
+      toast.textContent = "Đang gửi...";
+      try {
+        const res = await fetch(`https://ntfy.sh/${DEFAULT_TOPIC}`, {
+          method: "POST",
+          headers: {
+            "Title": "Test San Ve Doomsday",
+            "Priority": "high",
+            "Tags": "ticket,white_check_mark"
+          },
+          body: "Kết nối thành công! Khi Lotte Gò Vấp mở bán vé Doomsday ngày 18/12, bạn sẽ nhận thông báo tại đây."
+        });
+        toast.textContent = res.ok ? "✅ Đã gửi! Hãy kiểm tra điện thoại." : "❌ Gửi thất bại.";
+      } catch (err) {
+        toast.textContent = "❌ Lỗi mạng.";
+      }
+    });
+
+    async function loadStatus() {
+      try {
+        const res = await fetch(`./data/status.json?t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+
+        document.getElementById("lastChecked").textContent = data.last_checked_human || "—";
+        document.getElementById("dateStatus").textContent = data.target_date_open ? "✅ ĐÃ MỞ LỊCH" : "⏳ Chưa mở";
+        document.getElementById("matchCount").textContent = `${data.perfect_matches_count} Superflex / ${data.doomsday_matches_count} tổng`;
+
+        const badge = document.getElementById("statusBadge");
+        if (data.doomsday_matches_count > 0) {
+          badge.className = "badge found";
+          badge.textContent = data.perfect_matches_count > 0
+            ? "🚨 ĐÃ CÓ VÉ SUPERFLEX TỐI 18/12!"
+            : "🎟️ ĐÃ CÓ LỊCH DOOMSDAY 18/12!";
+          if (soundEnabled && !alarmPlayed) {
+            playBeep();
+            alarmPlayed = true;
+          }
+        } else if (data.target_date_open) {
+          badge.className = "badge waiting";
+          badge.textContent = "📅 Đã mở ngày 18/12 — Đang chờ Doomsday";
+        } else {
+          badge.className = "badge waiting";
+          badge.textContent = "⏳ Đang canh vé (chưa mở 18/12)";
+        }
+
+        const datesList = document.getElementById("datesList");
+        datesList.innerHTML = (data.available_dates || [])
+          .map(d => `<span class="date-pill ${d === data.target_date ? 'target' : ''}">${d}</span>`)
+          .join("") || `<span class="muted">Không có dữ liệu ngày</span>`;
+
+        const matchesList = document.getElementById("matchesList");
+        if ((data.doomsday_matches || []).length > 0) {
+          matchesList.innerHTML = data.doomsday_matches.map(m => `
+            <div class="showtime-item ${m.is_superflex ? 'superflex' : ''}">
+              <div>
+                <strong>${m.movie}</strong>
+                <div class="muted">${m.date} · <strong>${m.time}</strong> · ${m.format_label} ${m.is_superflex ? '⭐ SUPERFLEX' : ''}</div>
+              </div>
+              <a class="btn primary sm" href="${m.booking_url}" target="_blank" rel="noopener">Đặt ngay</a>
+            </div>
+          `).join("");
+        } else {
+          matchesList.innerHTML = `<p class="muted">Chưa có suất chiếu Doomsday cho ngày ${data.target_date}. Hệ thống đang quét tự động mỗi 5 phút.</p>`;
+        }
+      } catch (err) {
+        document.getElementById("statusBadge").textContent = "⚠️ Không đọc được status.json";
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", loadStatus);
+    loadStatus();
+    setInterval(loadStatus, 60000);
+  </script>
+</body>
+</html>

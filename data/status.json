@@ -1,0 +1,37 @@
+{
+  "cinema": "Lotte Cinema Gò Vấp",
+  "cinema_id": "8027",
+  "target_date": "2026-12-18",
+  "movie_keywords": [
+    "doomsday",
+    "avengers",
+    "ngày tận thế"
+  ],
+  "format_keywords": [
+    "superflex",
+    "superplex"
+  ],
+  "time_window": "17:00 - 23:59",
+  "last_checked_at": "2026-12-10T01:38:36.990431+07:00",
+  "last_checked_human": "01:38:36 10/12/2026 (GMT+7)",
+  "error": null,
+  "available_dates": [
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-12",
+    "2026-12-13",
+    "2026-12-14"
+  ],
+  "target_date_open": false,
+  "perfect_matches_count": 0,
+  "doomsday_matches_count": 0,
+  "perfect_matches": [],
+  "doomsday_matches": [],
+  "target_date_movies": [],
+  "links": {
+    "lotte": "https://www.lottecinemavn.com/LCHS/Contents/Cinema/Cinema-Detail.aspx?divisionCode=1&detailDivisionCode=1&cinemaID=8027",
+    "momo": "https://www.momo.vn/cinema/rap/lotte-cinema/lotte-go-vap-187",
+    "moveek": "https://moveek.com/rap/lotte-go-vap?date=2026-12-18"
+  }
+}
