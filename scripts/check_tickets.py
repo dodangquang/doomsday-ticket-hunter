@@ -402,5 +402,28 @@ def main() -> int:
     return 0
 
 
+def run_cli() -> int:
+    loop_seconds = int(os.environ.get("LOOP_SECONDS", "0"))
+    interval_seconds = int(os.environ.get("INTERVAL_SECONDS", "60"))
+
+    if "--watch" in sys.argv:
+        loop_seconds = max(loop_seconds, 86400 * 30)
+
+    if loop_seconds <= 0:
+        return main()
+
+    deadline = time.monotonic() + loop_seconds
+    while True:
+        try:
+            main()
+        except Exception as exc:
+            print(f"[loop error] {exc}", file=sys.stderr)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        time.sleep(min(interval_seconds, remaining))
+    return 0
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run_cli())

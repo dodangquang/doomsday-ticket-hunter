@@ -2,8 +2,10 @@ name: Doomsday Ticket Monitor
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "3,18,33,48 * * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [check-tickets]
   push:
     branches: [main]
     paths:
@@ -20,6 +22,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 16
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,7 +32,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run Lotte Go Vap ticket check
+      - name: Run Lotte Go Vap ticket check (every 60s for 14 mins)
         env:
           TARGET_DATE: ${{ vars.TARGET_DATE || '2026-12-18' }}
           MOVIE_KEYWORDS: ${{ vars.MOVIE_KEYWORDS || 'doomsday,avengers,ngày tận thế' }}
@@ -40,6 +43,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          LOOP_SECONDS: ${{ github.event_name == 'schedule' && '840' || '0' }}
+          INTERVAL_SECONDS: "60"
         run: python3 scripts/check_tickets.py
 
       - name: Commit updated status
