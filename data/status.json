@@ -12,16 +12,16 @@
     "superplex"
   ],
   "time_window": "17:00 - 23:59",
-  "last_checked_at": "2026-12-31T22:27:14.893358+07:00",
-  "last_checked_human": "22:27:14 31/12/2026 (GMT+7)",
+  "last_checked_at": "2027-01-01T04:41:17.718374+07:00",
+  "last_checked_human": "04:41:17 01/01/2027 (GMT+7)",
   "error": null,
   "available_dates": [
-    "2026-12-31",
     "2027-01-01",
     "2027-01-02",
     "2027-01-03",
     "2027-01-04",
-    "2027-01-05"
+    "2027-01-05",
+    "2027-01-06"
   ],
   "target_date_open": false,
   "perfect_matches_count": 0,
